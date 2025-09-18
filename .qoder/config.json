@@ -1,0 +1,214 @@
+{
+  "project": {
+    "name": "real-time-detect",
+    "type": "python",
+    "description": "基于Python和YOLO的实时物体识别桌面应用程序",
+    "version": "1.0.0",
+    "technologies": ["Python", "YOLO", "PyQt5", "OpenCV", "PyTorch"]
+  },
+  "environment": {
+    "python": {
+      "version": "3.8+",
+      "interpreter": "python",
+      "virtualenv": {
+        "enabled": true,
+        "path": "./venv"
+      },
+      "requirements": {
+        "main": "requirements.txt",
+        "dev": "requirements-dev.txt"
+      }
+    }
+  },
+  "editor": {
+    "theme": "dark",
+    "fontSize": 14,
+    "tabSize": 4,
+    "insertSpaces": true,
+    "wordWrap": "on",
+    "minimap": {
+      "enabled": true
+    },
+    "lineNumbers": "on",
+    "rulers": [80, 120]
+  },
+  "formatter": {
+    "python": {
+      "provider": "black",
+      "lineLength": 88,
+      "formatOnSave": true
+    }
+  },
+  "linter": {
+    "python": {
+      "enabled": true,
+      "providers": ["flake8", "pylint"],
+      "lintOnSave": true
+    }
+  },
+  "debugger": {
+    "python": {
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  },
+  "extensions": {
+    "recommended": [
+      "python-intellisense",
+      "git-lens",
+      "auto-docstring",
+      "python-test-explorer",
+      "qt-support",
+      "opencv-tools",
+      "pytorch-snippets"
+    ]
+  },
+  "tasks": {
+    "install": {
+      "command": "python -m pip install -r requirements.txt",
+      "group": "build",
+      "description": "安装项目依赖"
+    },
+    "install-dev": {
+      "command": "python -m pip install -r requirements-dev.txt",
+      "group": "build",
+      "description": "安装开发依赖"
+    },
+    "run": {
+      "command": "python main.py",
+      "group": "run",
+      "description": "启动实时物体识别应用"
+    },
+    "test": {
+      "command": "python -m pytest tests/ -v",
+      "group": "test",
+      "description": "运行单元测试"
+    },
+    "test-models": {
+      "command": "python -m pytest tests/test_yolo_model.py -v",
+      "group": "test",
+      "description": "测试YOLO模型模块"
+    },
+    "test-video": {
+      "command": "python -m pytest tests/test_video_processor.py -v",
+      "group": "test",
+      "description": "测试视频处理模块"
+    },
+    "lint": {
+      "command": "flake8 src/ tests/ --max-line-length=88",
+      "group": "test",
+      "description": "代码风格检查"
+    },
+    "format": {
+      "command": "black src/ tests/",
+      "group": "build",
+      "description": "代码格式化"
+    },
+    "download-model": {
+      "command": "python scripts/download_models.py",
+      "group": "setup",
+      "description": "下载YOLO预训练模型"
+    }
+  },
+  "launch": {
+    "configurations": [
+      {
+        "name": "Python: 当前文件",
+        "type": "python",
+        "request": "launch",
+        "program": "${file}",
+        "console": "integratedTerminal"
+      },
+      {
+        "name": "实时物体识别应用",
+        "type": "python",
+        "request": "launch",
+        "program": "${workspaceFolder}/main.py",
+        "console": "integratedTerminal",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}/src"
+        }
+      },
+      {
+        "name": "YOLO模型测试",
+        "type": "python",
+        "request": "launch",
+        "program": "${workspaceFolder}/src/models/yolo_model.py",
+        "console": "integratedTerminal",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}/src"
+        }
+      },
+      {
+        "name": "视频处理模块测试",
+        "type": "python",
+        "request": "launch",
+        "program": "${workspaceFolder}/src/video/video_processor.py",
+        "console": "integratedTerminal",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}/src"
+        }
+      }
+    ]
+  },
+  "terminal": {
+    "shell": {
+      "windows": "PowerShell"
+    }
+  },
+  "git": {
+    "enabled": true,
+    "autoFetch": true,
+    "autoPush": false
+  },
+  "projectStructure": {
+    "srcDir": "src",
+    "testDir": "tests",
+    "docsDir": "docs",
+    "modelsDir": "models",
+    "scriptsDir": "scripts",
+    "modules": {
+      "yolo": {
+        "path": "src/models",
+        "description": "YOLO模型模块，负责模型加载、推理和后处理",
+        "mainFile": "yolo_model.py"
+      },
+      "video": {
+        "path": "src/video",
+        "description": "视频处理模块，负责摄像头捕获和视频流处理",
+        "mainFile": "video_processor.py"
+      },
+      "gui": {
+        "path": "src/gui",
+        "description": "图形用户界面模块，使用PyQt5实现",
+        "mainFile": "main_window.py"
+      },
+      "utils": {
+        "path": "src/utils",
+        "description": "通用工具模块",
+        "mainFile": "common.py"
+      }
+    }
+  },
+  "development": {
+    "camera": {
+      "defaultDevice": 0,
+      "testMode": false,
+      "testVideoPath": "test_data/sample_video.mp4"
+    },
+    "yolo": {
+      "defaultModel": "yolo11n.pt",
+      "confidence": 0.5,
+      "iou": 0.45,
+      "maxDetections": 300
+    },
+    "display": {
+      "windowWidth": 1280,
+      "windowHeight": 720,
+      "fps": 30,
+      "boxColor": "#00FF00",
+      "textColor": "#FFFFFF",
+      "fontSize": 12
+    }
+  }
+}
