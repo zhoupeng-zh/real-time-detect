@@ -1,0 +1,42 @@
+{
+  "yolo_models": {
+    "yolo11n": {
+      "name": "YOLO11 Nano",
+      "file": "yolo11n.pt",
+      "description": "最轻量级的YOLO11模型，速度最快但精度相对较低",
+      "size": "~6MB",
+      "speed": "很快",
+      "accuracy": "中等",
+      "recommended": true
+    },
+    "桌椅检测": {
+      "name": "桌椅检测",
+      "file": "桌椅检测.pt",
+      "description": "用户上传的自定义模型模型",
+      "size": "5.25MB",
+      "format": ".pt",
+      "upload_time": "2025-09-19T17:01:20.190892",
+      "hash": "75ce061dd414c64f",
+      "custom": true,
+      "source_file": "best.pt"
+    },
+    "yolo12n": {
+      "name": "YOLO12n",
+      "file": "yolo12n.pt",
+      "description": "用户上传的YOLO模型",
+      "size": "5.35MB",
+      "format": ".pt",
+      "upload_time": "2025-09-19T17:05:00.651098",
+      "hash": "0ebbc80d4a7680d1",
+      "custom": true,
+      "source_file": "yolo12n.pt"
+    }
+  },
+  "default_model": "yolo11n",
+  "model_download_url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/",
+  "supported_formats": [
+    ".pt",
+    ".onnx",
+    ".tflite"
+  ]
+}
