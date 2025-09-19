@@ -15,8 +15,9 @@
         "path": "./venv"
       },
       "requirements": {
-        "main": "requirements.txt",
-        "dev": "requirements-dev.txt"
+        "main": "pyproject.toml",
+        "dev": "pyproject.toml",
+        "package_manager": "poetry"
       }
     }
   },
@@ -60,54 +61,116 @@
       "python-test-explorer",
       "qt-support",
       "opencv-tools",
-      "pytorch-snippets"
+      "pytorch-snippets",
+      "yaml-support",
+      "json-tools"
     ]
   },
   "tasks": {
-    "install": {
-      "command": "python -m pip install -r requirements.txt",
+    "poetry-install": {
+      "command": "poetry install",
       "group": "build",
-      "description": "安装项目依赖"
+      "description": "使用Poetry安装所有依赖"
     },
-    "install-dev": {
-      "command": "python -m pip install -r requirements-dev.txt",
+    "poetry-install-dev": {
+      "command": "poetry install --with dev",
       "group": "build",
-      "description": "安装开发依赖"
+      "description": "安装包含开发依赖的所有包"
+    },
+    "poetry-update": {
+      "command": "poetry update",
+      "group": "build",
+      "description": "更新Poetry依赖"
     },
     "run": {
-      "command": "python main.py",
+      "command": "poetry run python main.py",
       "group": "run",
       "description": "启动实时物体识别应用"
     },
     "test": {
-      "command": "python -m pytest tests/ -v",
+      "command": "poetry run pytest tests/ -v",
       "group": "test",
       "description": "运行单元测试"
     },
-    "test-models": {
-      "command": "python -m pytest tests/test_yolo_model.py -v",
+    "test-unit": {
+      "command": "poetry run pytest tests/unit_tests/ -v",
       "group": "test",
-      "description": "测试YOLO模型模块"
+      "description": "运行单元测试"
+    },
+    "test-integration": {
+      "command": "poetry run pytest tests/integration_tests/ -v",
+      "group": "test",
+      "description": "运行集成测试"
+    },
+    "test-functional": {
+      "command": "poetry run pytest tests/functional_tests/ -v",
+      "group": "test",
+      "description": "运行功能测试"
+    },
+    "test-models": {
+      "command": "poetry run pytest tests/unit_tests/test_detector.py -v",
+      "group": "test",
+      "description": "测试YOLO检测器模块"
     },
     "test-video": {
-      "command": "python -m pytest tests/test_video_processor.py -v",
+      "command": "poetry run pytest tests/unit_tests/test_camera_stream.py -v",
       "group": "test",
       "description": "测试视频处理模块"
     },
+    "test-gui": {
+      "command": "poetry run pytest tests/unit_tests/test_main_window.py -v",
+      "group": "test",
+      "description": "测试GUI模块"
+    },
+    "test-coverage": {
+      "command": "poetry run pytest --cov=yolo_engine --cov=video_engine --cov=gui --cov-report=html",
+      "group": "test",
+      "description": "运行测试并生成覆盖率报告"
+    },
     "lint": {
-      "command": "flake8 src/ tests/ --max-line-length=88",
+      "command": "poetry run flake8 yolo_engine/ video_engine/ gui/ tests/ --max-line-length=88",
       "group": "test",
       "description": "代码风格检查"
     },
     "format": {
-      "command": "black src/ tests/",
+      "command": "poetry run black yolo_engine/ video_engine/ gui/ tests/",
       "group": "build",
       "description": "代码格式化"
     },
-    "download-model": {
-      "command": "python scripts/download_models.py",
+    "format-check": {
+      "command": "poetry run black --check yolo_engine/ video_engine/ gui/ tests/",
+      "group": "test",
+      "description": "检查代码格式"
+    },
+    "sort-imports": {
+      "command": "poetry run isort yolo_engine/ video_engine/ gui/ tests/",
+      "group": "build",
+      "description": "排序import语句"
+    },
+    "type-check": {
+      "command": "poetry run mypy yolo_engine/ video_engine/ gui/",
+      "group": "test",
+      "description": "类型检查"
+    },
+    "test-detector": {
+      "command": "poetry run python yolo_engine/detector.py",
+      "group": "test",
+      "description": "测试YOLO检测器功能"
+    },
+    "test-camera": {
+      "command": "poetry run python video_engine/camera_stream.py",
+      "group": "test",
+      "description": "测试摄像头功能"
+    },
+    "shell": {
+      "command": "poetry shell",
       "group": "setup",
-      "description": "下载YOLO预训练模型"
+      "description": "激活Poetry虚拟环境"
+    },
+    "clean": {
+      "command": "poetry run python -c \"import shutil; import os; [shutil.rmtree(p, ignore_errors=True) for p in ['__pycache__', '.pytest_cache', '.mypy_cache', 'htmlcov', 'dist', 'build'] if os.path.exists(p)]\"",
+      "group": "build",
+      "description": "清理缓存和构建文件"
     }
   },
   "launch": {
@@ -117,36 +180,62 @@
         "type": "python",
         "request": "launch",
         "program": "${file}",
-        "console": "integratedTerminal"
+        "console": "integratedTerminal",
+        "python": "poetry run python"
       },
       {
-        "name": "实时物体识别应用",
+        "name": "实时物体识别应用 (Poetry)",
         "type": "python",
         "request": "launch",
         "program": "${workspaceFolder}/main.py",
         "console": "integratedTerminal",
+        "python": "poetry run python",
         "env": {
-          "PYTHONPATH": "${workspaceFolder}/src"
+          "PYTHONPATH": "${workspaceFolder}"
         }
       },
       {
-        "name": "YOLO模型测试",
+        "name": "YOLO模型测试 (Poetry)",
         "type": "python",
         "request": "launch",
-        "program": "${workspaceFolder}/src/models/yolo_model.py",
+        "program": "${workspaceFolder}/yolo_engine/detector.py",
         "console": "integratedTerminal",
+        "python": "poetry run python",
         "env": {
-          "PYTHONPATH": "${workspaceFolder}/src"
+          "PYTHONPATH": "${workspaceFolder}"
         }
       },
       {
-        "name": "视频处理模块测试",
+        "name": "视频处理模块测试 (Poetry)",
         "type": "python",
         "request": "launch",
-        "program": "${workspaceFolder}/src/video/video_processor.py",
+        "program": "${workspaceFolder}/video_engine/camera_stream.py",
         "console": "integratedTerminal",
+        "python": "poetry run python",
         "env": {
-          "PYTHONPATH": "${workspaceFolder}/src"
+          "PYTHONPATH": "${workspaceFolder}"
+        }
+      },
+      {
+        "name": "测试套件运行器 (Poetry)",
+        "type": "python",
+        "request": "launch",
+        "program": "${workspaceFolder}/tests/run_tests.py",
+        "console": "integratedTerminal",
+        "python": "poetry run python",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}"
+        }
+      },
+      {
+        "name": "模型管理器测试 (Poetry)",
+        "type": "python",
+        "request": "launch",
+        "program": "${workspaceFolder}/utils/model_manager.py",
+        "console": "integratedTerminal",
+        "python": "poetry run python",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}"
         }
       }
     ]
@@ -162,53 +251,80 @@
     "autoPush": false
   },
   "projectStructure": {
-    "srcDir": "src",
+    "srcDir": ".",
     "testDir": "tests",
-    "docsDir": "docs",
+    "configDir": "config",
     "modelsDir": "models",
-    "scriptsDir": "scripts",
+    "utilsDir": "utils",
     "modules": {
-      "yolo": {
-        "path": "src/models",
-        "description": "YOLO模型模块，负责模型加载、推理和后处理",
-        "mainFile": "yolo_model.py"
+      "yolo_engine": {
+        "path": "yolo_engine",
+        "description": "YOLO模型引擎，负责模型加载、推理和后处理，支持自定义模型上传",
+        "mainFile": "detector.py"
       },
-      "video": {
-        "path": "src/video",
-        "description": "视频处理模块，负责摄像头捕获和视频流处理",
-        "mainFile": "video_processor.py"
+      "video_engine": {
+        "path": "video_engine",
+        "description": "视频处理引擎，负责摄像头捕获和视频流处理，支持多线程处理",
+        "mainFile": "camera_stream.py"
       },
       "gui": {
-        "path": "src/gui",
-        "description": "图形用户界面模块，使用PyQt5实现",
+        "path": "gui",
+        "description": "图形用户界面模块，基于PyQt5实现实时视频显示和控制面板",
         "mainFile": "main_window.py"
       },
       "utils": {
-        "path": "src/utils",
-        "description": "通用工具模块",
-        "mainFile": "common.py"
+        "path": "utils",
+        "description": "通用工具模块，包含模型管理器和验证器",
+        "mainFile": "model_manager.py"
+      },
+      "config": {
+        "path": "config",
+        "description": "配置文件模块，包含模型配置和系统设置",
+        "mainFile": "models.json"
       }
     }
   },
   "development": {
+    "package_manager": "poetry",
+    "virtual_env": {
+      "name": "detect",
+      "manager": "venv",
+      "python_version": "3.10",
+      "path": "./venv"
+    },
     "camera": {
       "defaultDevice": 0,
       "testMode": false,
       "testVideoPath": "test_data/sample_video.mp4"
     },
     "yolo": {
-      "defaultModel": "yolo11n.pt",
+      "defaultModel": "yolo11n",
       "confidence": 0.5,
       "iou": 0.45,
-      "maxDetections": 300
+      "maxDetections": 300,
+      "supportedModels": ["yolo11n"],
+      "customModelPath": "models/custom",
+      "configPath": "config/models.json"
     },
     "display": {
-      "windowWidth": 1280,
-      "windowHeight": 720,
-      "fps": 30,
+      "windowWidth": 1400,
+      "windowHeight": 900,
+      "videoWidth": 800,
+      "videoHeight": 600,
+      "displayFps": 30,
+      "detectionFps": 1,
       "boxColor": "#00FF00",
       "textColor": "#FFFFFF",
-      "fontSize": 12
+      "fontSize": 12,
+      "expandBoxMargin": 5
+    },
+    "features": {
+      "customModelUpload": true,
+      "modelValidation": true,
+      "persistentDetectionBoxes": true,
+      "intelligentLabelPositioning": true,
+      "fpsDecoupling": true,
+      "realTimeProgress": true
     }
   }
 }

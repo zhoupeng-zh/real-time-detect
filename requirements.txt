@@ -1,9 +1,6 @@
 # 实时物体识别系统 - 依赖项列表
 # 基于YOLO11和PyQt5的桌面应用程序
 
-# 深度学习框架
-torch>=2.0.0
-torchvision>=0.15.0
 
 # YOLO11 (Ultralytics)
 ultralytics>=8.0.0

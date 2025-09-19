@@ -163,3 +163,11 @@ Thumbs.db
 # 配置文件中的敏感信息
 config/local.py
 config/secrets.py
+
+# 测试输出
+tests/output/
+tests/resources/
+*.test.jpg
+*.test.png
+detection_result.jpg
+test_sample.jpg
